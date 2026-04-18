@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+
+{% block header %}
+	<div class="hero">
+		<h1>{{ msg.title }}  <small><a href="{% url 'main:messages' %}">返回</a></small></h1>
+		<p>{{ msg.owner }} 于 {{ msg.date_added|date:'M d, Y H:i' }} 发给 {{ msg.to_user }}</p>
+	</div>
+{% endblock header %}
+
+{% block content %}
+	<div class="cards">
+		<div class="card">
+			{{ msg.text }}
+		</div>
+	</div>
+{% endblock content %}

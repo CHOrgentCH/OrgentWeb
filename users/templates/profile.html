@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% load bootstrap3 %}
+
+{% block header %}
+    <div class="hero">
+        <h1>管理你的 Orgent ID。</h1>
+        <p>这里可以看账号信息，修改信息，或者获得Orgent币。</p>
+    </div>
+{% endblock header %}
+
+{% block content %}
+	<div class="cards">
+        <div class="card">
+            <h3>我的 Orgent ID</h3>
+            <p>用户名：{{ user_info.username }}</p>
+            <p>注册时间：{{ user_info.date_joined|date:"Y-m-d H:i:s" }}</p>
+        </div>
+        <div class="card">
+            <h3>我的 Orgent币</h3>
+            <p>当前余额：<strong style="color: gold; font-size: 18px;">{{ coin_balance }}</strong> Orgent币</p>
+            <form action="{% url 'main:lottery' %}" method="get">
+                <button class="btn" name="submit">抽奖</button>
+            </form>
+            <p></p>
+            <form action="{% url 'users:transfer' %}" method="get">
+                <button name="submit" class="btn btn-primary">转账</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="cards">
+        <div class="card">
+            <h3>更改密码</h3>
+            <p>原密码记不住？来这里改密码。</p>
+            <form action="{% url 'users:changepwd' %}" method="get">
+                <button name="submit" class="btn btn-primary">修改密码</button>
+            </form>
+        </div>
+        <div class="card">
+            <h3>管理账号</h3>
+            <p>一些登录上的操作。</p>
+            <form action="{% url 'users:delete' %}" method="get">
+                <button name="submit" class="btn btn-primary">删除账号</button>
+            </form>
+            <p></p>
+            <form action="{% url 'users:logout' %}" method="get">
+                <button name="submit" class="btn btn-primary">退出登录</button>
+            </form>
+        </div>
+    </div>
+{% endblock content %}

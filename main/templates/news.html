@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+
+{% block header %}
+	<div class="hero">
+		<h1>虚拟资讯</h1>
+		<p>网站？原来的 “NB实验室圈”？ 消息</p>
+	</div>
+{% endblock header %}
+
+{% block content %}
+	<div class="cards">
+		{% for new in news %}
+			<div class="card">
+				<h3>{{ new.title }}  <small>{{ new.date_added|date:'M d, Y H:i' }}</small></h3>
+				<p>{{ new.text }}</p>
+			</div>
+		{% empty %}
+			<div class="card">
+				<p>当前没有任何新闻。</p>
+			</div>
+		{% endfor %}
+	</div>
+{% endblock content %}

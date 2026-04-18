@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% load bootstrap3 %}
+
+{% block header %}
+	<h1>&nbsp;</h1>
+	<h2>回复 {{ msg.title }}</h2>
+{% endblock header %}
+
+{% block content %}
+	<div class="cards">
+		<div class="card">
+			<h3>回复 {{ msg.title }}</h3>
+			<p></p>
+			<form action="{% url 'main:add_reply' msg.id %}" method="post">
+				{% csrf_token %}
+				{% bootstrap_form form %}
+				<button class="btn" name="submit">发送</button>
+			</form>
+		</div>
+	</div>
+{% endblock content %}

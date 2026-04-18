@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+
+{% block header %}
+	<div class="hero">
+		<h1>{{ msg.title }}  <small><a href="{% url 'main:public_message' %}">返回</a></small></h1>
+		<p>{{ msg.date_added|date:'M d, Y H:i' }} 来自 {{ msg.owner }} 
+			{% if msg.owner.company %}
+                    <strong style="color: blue;">已认证 {{ msg.owner.company.name }}</strong>
+                    {% else %}
+                    <strong style="color: red;">未认证</strong>
+                    {% endif %}
+		</p>
+	</div>
+{% endblock header %}
+
+{% block content %}
+	<div class="cards">
+		<div class="card">
+			{{ msg.text }}
+		</div>
+	</div>
+	<div class="cards">
+		<div class="card">
+			<h3>所有回复</h3>
+			{% for r in reply %}
+			<div class="panel panel-default">
+				<div class="panel panel-heading">
+					<h4>来自 {{ r.owner }} <small>{% if r.owner.company %}
+                    <strong style="color: blue;">已认证 {{ r.owner.company.name }}</strong>
+                    {% else %}
+                    <strong style="color: red;">未认证</strong>
+                    {% endif %}
+						{{ r.date_added|date:'M d, Y H:i' }}
+                </small></h4>
+            </div>
+            <div class="panel panel-body">
+                <p>{{ r.text }}</p>
+                {% if r.owner == user %}
+					<form action="{% url 'main:del_reply' msg.id r.id %}" method="get">
+						<button class="btn" name="submit">撤回</button>
+					</form>
+				{% endif %}
+				</div>
+
+			</div>
+			{% empty %}
+			<p>当前没有回复。</p>
+			{% endfor %}
+			<form action="{% url 'main:add_reply' msg.id %}" method="get">
+						<button class="btn" name="submit">回复</button>
+					</form>
+		</div>
+	</div>
+{% endblock content %}

@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% load bootstrap3 %}
+
+{% block header %}
+	<div class="hero">
+		<h1>我的消息</h1>
+		<p>你可以在这里收发消息，为空则没有收到任何消息。</p>
+	</div>
+{% endblock header %}
+
+
+{% block content %}
+
+	<div class="cards">
+		<div class="card">
+			<h3>我收到的消息</h3>
+			{% for message in messages %}
+			<div class="panel panel-default">
+				<div class="panel-heading">
+					<h3>{{ message.title }} <small>{{ message.date_added|date:'M d, Y H:i' }} 来自 {{ message.owner }}
+						{% if message.owner.company %}
+                    <strong style="color: blue;">已认证 {{ message.owner.company.name }}</strong>
+                    {% else %}
+                    <strong style="color: red;">未认证</strong>
+                    {% endif %}
+					</small></h3>
+				</div>
+				<div class="panel-body">
+					<p>{{ message.text|truncatechars:183 }} <a href="{% url 'main:viewmsg' message.id %}">查看详情</a></p>
+				</div>
+			</div>
+			{% empty %}
+			<p>当前没有收到任何信息。</p>
+			{% endfor %}
+		</div>
+		<div class="card">
+			<h3>我发送的信息</h3>
+			{% for sendmsgi in sendmsg %}
+			<div class="panel panel-default">
+				<div class="panel-heading">
+					<h3>{{ sendmsgi.title }} <small>{{ sendmsgi.date_added|date:'M d, Y H:i' }} 发给 {{ sendmsgi.to_user }}</small></h3>
+				</div>
+				<div class="panel-body">
+					<p>{{ sendmsgi.text|truncatechars:183 }} <a href="{% url 'main:viewmsg' sendmsgi.id %}">查看详情</a></p>
+					<p>&nbsp;</p>
+					<form action="{% url 'main:editmsg' sendmsgi.id %}" method="get">
+						<button class="btn" name="submit">编辑</button>
+					</form>
+					<p></p> 
+					<form action="{% url 'main:deletemsg' sendmsgi.id %}" method="get">
+						<button class="btn" name="submit">撤回</button>
+					</form>
+				</div>
+			</div>
+			{% empty %}
+			<p>当前没有发送任何信息。</p>
+			{% endfor %}
+		</div>
+	</div>
+	<div class="cards">
+		<div class="card">
+			<h3>发消息</h3>
+			<form action="{% url 'main:messages' %}" method="post">
+				{% csrf_token %}
+				{% bootstrap_form form %}
+
+				{% buttons %}
+					<button name="submit" class="btn btn-primary">发送</button>
+				{% endbuttons %}
+			</form>
+		</div>
+	</div>
+
+{% endblock content %}

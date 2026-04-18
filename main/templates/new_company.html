@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% load bootstrap3 %}
+
+{% block header %}
+	<h1>&nbsp;</h1>
+	<h2>创建虚拟公司</h2>
+{% endblock header %}
+
+{% block content %}
+	<div class="cards">
+		<div class="card">
+			<h3>创建虚拟公司</h3>
+			<p>只能够创建一个虚拟公司，创建后你将自动完成虚拟公司认证。</p>
+			<p></p>
+			<form action="{% url 'main:newcpy' %}" method="post">
+				{% csrf_token %}
+				{% bootstrap_form form %}
+				<button class="btn" name="submit">创建</button>
+			</form>
+		</div>
+	</div>
+{% endblock content %}

@@ -1,0 +1,192 @@
+{% extends 'base.html' %}
+{% load bootstrap3 %}
+
+{% block header %}
+
+<style type="text/css">
+.lottery-container {
+    width: 300px;
+    height: 220px;
+    margin: 50px auto;
+    border: 2px solid #165DFF;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: #f8f9fa;
+}
+
+.coins-text {
+    text-align: center;
+    color: #165DFF;
+    font-size: 16px;
+    margin-bottom: 10px;
+}
+
+.prize-display {
+    font-size: 24px;
+    font-weight: bold;
+    color: #165DFF;
+    height: 60px;
+    line-height: 60px;
+    text-align: center;
+    margin-bottom: 20px;
+    width: 100%;
+    background: #fff;
+    border-radius: 5px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+.draw-btn {
+    width: 120px;
+    height: 40px;
+    line-height: 40px;
+    text-align: center;
+    background: #165DFF;
+    color: #fff;
+    border-radius: 20px;
+    cursor: pointer;
+    border: none;
+    font-size: 16px;
+}
+.draw-btn:disabled {
+    background: #ccc;
+    cursor: not-allowed;
+}
+
+.result-text {
+    text-align: center;
+    font-size: 18px;
+    margin-top: 10px;
+    color: #333;
+}
+
+.cost-text {
+    text-align: center;
+    color: #666;
+    font-size: 14px;
+    margin-bottom: 5px;
+}
+</style>
+
+    <div class="hero">
+        <h1>抽奖得Orgent币</h1>
+        <p>10 Orgent币一次</p>
+    </div>
+
+{% endblock header %}
+
+{% block content %}
+<div class="coins-text" id="coinsText">当前Orgent币：{{ user_coins }}</div>
+
+<div class="cost-text">每次抽奖消耗10 Orgent币</div>
+
+
+<div class="lottery-container">
+    <div class="prize-display" id="prizeDisplay">点击开始抽奖</div>
+    <button class="draw-btn" id="drawBtn" {% if user_coins < 10 %}disabled{% endif %}>开始抽奖</button>
+</div>
+
+<div class="result-text" id="resultText"></div>
+
+<script>
+const PRIZES_LIST = [
+    '20 Orgent币', '谢谢参与', '10 Orgent币', '谢谢参与', 
+    '30 Orgent币', '谢谢参与', '谢谢参与', '50 Orgent币', 
+    '5 Orgent币', '谢谢参与'
+];
+const PRIZES_VALUE = [20, 0, 10, 0, 30, 0, 0, 50, 5, 0];
+
+const prizeDisplay = document.getElementById('prizeDisplay');
+const drawBtn = document.getElementById('drawBtn');
+const resultText = document.getElementById('resultText');
+const coinsText = document.getElementById('coinsText');
+
+let isRolling = false;
+let currentCoins = {{ user_coins }};
+let rollTimer = null;
+
+function rollPrize() {
+    let index = 0;
+    rollTimer = setInterval(() => {
+        prizeDisplay.textContent = PRIZES_LIST[index];
+        if (PRIZES_VALUE[index] > 0) {
+            prizeDisplay.style.color = '#fff';
+            prizeDisplay.style.background = '#165DFF';
+        } else {
+            prizeDisplay.style.color = '#4E5969';
+            prizeDisplay.style.background = '#fff';
+        }
+        index = (index + 1) % PRIZES_LIST.length;
+    }, 100);
+}
+
+function stopRoll(winIndex, winCoins) {
+    clearInterval(rollTimer);
+    prizeDisplay.textContent = PRIZES_LIST[winIndex];
+    if (winCoins > 0) {
+        prizeDisplay.style.color = '#fff';
+        prizeDisplay.style.background = '#165DFF';
+        resultText.textContent = `恭喜！抽到${winCoins} Orgent币！`;
+    } else {
+        prizeDisplay.style.color = '#4E5969';
+        prizeDisplay.style.background = '#fff';
+        resultText.textContent = '谢谢参与，再接再厉';
+    }
+    currentCoins = currentCoins - 10 + winCoins;
+    coinsText.textContent = `当前Orgent币：${currentCoins}`;
+    drawBtn.disabled = currentCoins < 10;
+    isRolling = false;
+    drawBtn.disabled = false;
+}
+
+drawBtn.addEventListener('click', async function() {
+    if (isRolling || currentCoins < 10) return;
+    
+    isRolling = true;
+    drawBtn.disabled = true;
+    resultText.textContent = '';
+
+    rollPrize();
+
+    try {
+        const res = await fetch("{% url 'main:lottery_play' %}", {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}',
+                'Content-Type': 'application/json'
+            }
+        });
+        const data = await res.json();
+
+        if (data.code === 402) {
+            clearInterval(rollTimer);
+            currentCoins = data.current_coins;
+            coinsText.textContent = `当前Orgent币：${currentCoins}`;
+            prizeDisplay.textContent = 'Orgent币不足';
+            resultText.textContent = data.msg;
+            drawBtn.disabled = true;
+            isRolling = false;
+        } else if (data.code === 200) {
+            setTimeout(() => {
+                stopRoll(data.index, data.win_coins);
+            }, 3000);
+        } else {
+            clearInterval(rollTimer);
+            prizeDisplay.textContent = '抽奖失败';
+            resultText.textContent = '抽奖失败，请重试！';
+            drawBtn.disabled = currentCoins < 10;
+            isRolling = false;
+        }
+    } catch (e) {
+        clearInterval(rollTimer);
+        prizeDisplay.textContent = '网络错误';
+        resultText.textContent = '网络错误，请重试！';
+        drawBtn.disabled = currentCoins < 10;
+        isRolling = false;
+    }
+});
+</script>
+
+{% endblock %}

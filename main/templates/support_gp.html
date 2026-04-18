@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% load bootstrap3 %}
+
+{% block header %}
+	<div class="hero">
+		<h1>支持你的虚拟公司</h1>
+		<p>当某个你支持的虚拟公司的市值低于一定数值时，充值一定数量的Orgent币。</p>
+	</div>
+{% endblock header %}
+
+{% block content %}
+
+	{% if messages %}
+        {% for msg in messages %}
+            <div class="panel panel-default">
+                <div class="panel-heading">
+                    <h3>
+                        {% if 'error' in msg.tags %}
+                            错误
+                        {% else %}
+                            成功
+                        {% endif %}
+                    </h3>
+                </div>
+                <div class="panel-body">
+                    {{ msg }}
+                </div>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+   
+<div class="cards">
+    <div class="card">
+        <h3>我的“支持虚拟公司”</h3>
+        {% for sp in support %}
+            <div class="panel panel-default">
+                <div class="panel-heading">
+                    <h3>{{ sp.company }} <small>{{ sp.date_added|date:'M d, Y H:i' }}</small>
+                </div>
+                <div class="panel-body">
+                    你支持了 {{ sp.company.name }} ，当 {{ sp.company.name }} 的市值低于 {{ sp.less_value }} 时，自动充值 {{ sp.value }} Orgent币。
+                    <p></p>
+                    <form action="{% url 'main:deletesp' sp.id %}" method="get">
+                        <button name="submit" class="btn">取消</button>
+                    </form>
+                </div>
+            </div>
+        {% empty %}
+            <p>当前没有支持任何虚拟公司。</p>
+        {% endfor %}
+        <p>&nbsp;</p>
+        <form action="{% url 'main:supportgp' %}" method="get">
+            <button name="submit" class="btn">去支持</button>
+        </form>
+    </div>
+</div>
+
+    <div class="cards">
+    	<div class="card">
+    		<h3>支持你的虚拟公司</h3>
+
+    		<form action="{% url 'main:supportgp' %}" method="post">
+    			{% csrf_token %}
+    			{% bootstrap_form form %}
+    			<button name="submit" class="btn">开通</button>
+    		</form>
+    	</div>
+    </div>
+
+{% endblock content %}

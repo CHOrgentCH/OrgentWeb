@@ -1,0 +1,223 @@
+{% load bootstrap3 %}
+<!DOCTYPE html>
+<html lang="zh-CN">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+		<title>Orgent 网站</title>
+
+		{% bootstrap_css %}
+		{% bootstrap_javascript %}
+
+		<style type="text/css">
+			*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif;}
+			body{background:#FAFAFC;color:#1D2129;line-height:1.6}
+			.nav{position:fixed;top:0;width:100%;padding:18px 5%;display:flex;justify-content:space-between;align-items:center;background:#ffffffdd;backdrop-filter:blur(10px);box-shadow:0 1px 10px #00000008;flex-wrap:wrap;gap:10px;z-index: 9999;}
+			.logo{font-size:22px;font-weight:600;color:#165DFF;z-index: 9999;  }
+			.menu{display:flex;flex-wrap:wrap;gap:10px,z-index: 9999;  }
+			.menu a{margin:0 16px;text-decoration:none;color:#4E5969;font-weight:500;z-index: 9999;  }
+			.menu a:hover{color:#165DFF;z-index: 9999;  }
+			.time-display{color:#4E5969;font-weight:500;margin-right:16px;min-width:120px;text-align:center;z-index: 9999;  }
+			.btn{padding:10px 20px;border-radius:8px;border:none;background:#165DFF;color:white;font-weight:500;cursor:pointer;}
+			.btn:hover{background:#0E42D2}
+			.hero{padding:140px 5% 80px;text-align:center;max-width:1000px;margin:0 auto}
+			.hero h1{font-size:48px;font-weight:700;margin-bottom:16px}
+			.hero p{font-size:18px;color:#4E5969;margin-bottom:30px;max-width:600px;margin-left:auto;margin-right:auto}
+			.hero-btns{display:flex;gap:16px;justify-content:center}
+			.btn-outline{background:transparent;border:1px solid #165DFF;color:#165DFF}
+			.cards{padding:60px 5%;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;max-width:1200px;margin:0 auto}
+			.card{background:white;border-radius:12px;padding:32px;box-shadow:0 4px 20px #00000006;transition:0.3s}
+			.card:hover{transform:translateY(-6px);box-shadow:0 12px 30px #0000000a}
+			.card h3{margin-bottom:12px;font-size:20px}
+			.card p{color:#4E5969}
+			.footer{padding:40px 5%;text-align:center;color:#86909F;background:white;margin-top:60px}
+			@media (max-width: 768px) {
+			  .menu a{margin:0 8px}
+			  .time-display{margin-right:8px}
+			}
+			.dropdown {
+				position: relative;
+				display: inline-block;
+				margin-left: 8px;
+			}
+			.dropdown-btn {
+				padding: 10px 20px;
+				border-radius: 8px;
+				border: none;
+				background: #165DFF;
+				color: white;
+				font-weight: 500;
+				cursor: pointer;
+				display: flex;
+				align-items: center;
+				gap: 6px;
+			}
+			.dropdown-btn:hover, .dropdown-btn.active {
+				background: #0E42D2;
+			}
+			.dropdown-icon {
+				font-size: 12px;
+				transition: transform 0.2s ease;
+			}
+			.dropdown-btn.active .dropdown-icon {
+				transform: rotate(180deg);
+			}
+			.dropdown-content {
+				display: none;
+				position: absolute;
+				top: 100%;
+				right: 0;
+				background-color: white;
+				min-width: 180px;
+				box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+				border-radius: 8px;
+				z-index: 1000;
+				margin-top: 8px;
+				overflow: hidden;
+			}
+			.dropdown-content.show {
+				display: block;
+			}
+			.dropdown-content a {
+				color: #4E5969;
+				padding: 12px 16px;
+				text-decoration: none;
+				display: block;
+				font-weight: 500;
+			}
+			.dropdown-content a:hover {
+				background-color: #FAFAFC;
+				color: #165DFF;
+			}
+		</style>
+
+		<script type="text/javascript">
+			let dropdownBtn, dropdownContent, dropdown;
+
+			function formatTime(date) {
+  				const year = date.getFullYear();
+  				const month = String(date.getMonth() + 1).padStart(2, '0');
+  				const day = String(date.getDate()).padStart(2, '0');
+  				const hours = String(date.getHours()).padStart(2, '0');
+  				const minutes = String(date.getMinutes()).padStart(2, '0');
+  				const seconds = String(date.getSeconds()).padStart(2, '0');
+  				return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+			}
+
+			function updateTime() {
+  				const now = new Date();
+  				const timeElement = document.getElementById('current-time');
+  				if(timeElement) {
+  				    timeElement.textContent = formatTime(now);
+  				}
+			}
+
+			function operate(flag) {
+				if(flag==1) {
+					window.location.href="{% url 'users:login' %}";
+				}
+				if(flag==2) {
+					window.location.href="{% url 'users:register' %}";
+				}
+				if(flag==3) {
+					window.location.href="{% url 'users:profile' %}";
+				}
+				if(flag==4) {
+					window.location.href="{% url 'main:messages' %}";
+				}
+			}
+			function btnsh(event) {
+				event.stopPropagation();
+				const targetBtn = event.currentTarget;
+				const parentDropdown = targetBtn.closest('.dropdown');
+				const targetContent = parentDropdown.querySelector('.dropdown-content');
+
+				targetContent.classList.toggle('show');
+				targetBtn.classList.toggle('active');
+			}
+			document.addEventListener('DOMContentLoaded', function() {
+				updateTime();
+				setInterval(updateTime, 1000);
+				const allDropdowns = document.querySelectorAll('.dropdown');
+				allDropdowns.forEach(dropdown => {
+					const btn = dropdown.querySelector('.dropdown-btn');
+					const content = dropdown.querySelector('.dropdown-content');
+					dropdown.addEventListener('mouseenter', function() {
+						content.classList.add('show');
+						btn.classList.add('active');
+					});
+					dropdown.addEventListener('mouseleave', function() {
+						if(!btn.classList.contains('active')) {
+							content.classList.remove('show');
+							btn.classList.remove('active');
+						}
+					});
+					document.addEventListener('click', function(event) {
+						if(!dropdown.contains(event.target)) {
+							content.classList.remove('show');
+							btn.classList.remove('active');
+						}
+					});
+				});
+			});
+		</script>
+	</head>
+	<body>
+		<div class="nav">
+			<div class="logo">Orgent 网站</div>
+			<div class="menu">
+				<a href="{% url 'main:index' %}">主页</a>
+				<a href="{% url 'main:contents' %}">作品</a>
+				<a href="{% url 'main:public_message' %}">公共聊天</a>
+				<a href="{% url 'main:stocks' %}">虚拟投资</a>
+				<a href="{% url 'main:tools' %}">更多</a>
+			</div>
+			<div style="display: flex;align-items: center;">
+				<div class="time-display" id="current-time"></div>
+
+				{% if user.is_authenticated %}
+					<div class="dropdown">
+						<button class="dropdown-btn" onclick="btnsh(event)">
+							{{ user.username }}
+							<span class="dropdown-icon">▼</span>
+						</button>
+						<div class="dropdown-content">
+							{% if user.company %}
+							<a href="{% url 'main:stocks' %}">{{ user.company.name }}</a>
+							{% else %}
+							<a href="{% url 'main:newcpy' %}">创建虚拟公司</a>
+							{% endif %}
+							<a href="{% url 'main:messages' %}" onclick="operate(4)">消息</a>
+							<a href="{% url 'users:profile' %}" onclick="operate(3)">管理</a>
+							<a href="{% url 'users:logout' %}">退出登录</a>
+						</div>
+					</div>
+				{% else %}
+					<div class="dropdown">
+						<button class="dropdown-btn" onclick="btnsh(event)">
+							登录
+							<span class="dropdown-icon">▼</span>
+						</button>
+						<div class="dropdown-content">
+							<a href="{% url 'users:login' %}" onclick="operate(1)">登录</a>
+							<a href="{% url 'users:register' %}" onclick="operate(2)">注册</a>
+						</div>
+					</div>
+				{% endif %}
+			</div>
+		</div>
+		<div class="container">
+			<div class="page-header">
+				{% block header %}{% endblock header %}
+			</div>
+			<div>
+				{% block content %}{% endblock content %}
+			</div>
+		</div>
+		<div class="footer">
+			<p>制作：Orgent (邮箱 <a href="mailto:Ethan@Orgent.top">Ethan@Orgent.top</a>) 版本号：4.0</p>
+			<p>因使用本网站产生的任何问题或损失，本网站不承担任何责任。</p>
+		</div>
+	</body>
+</html>

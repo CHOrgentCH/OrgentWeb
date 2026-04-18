@@ -1,0 +1,418 @@
+{% extends 'base.html' %}
+{% load bootstrap3 %}
+
+{% block header %}
+    <style type="text/css">
+        .notice-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        .notice-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        .notice-modal {
+            width: 500px;
+            max-width: 90%;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            transform: translateY(-20px);
+            transition: transform 0.3s ease;
+        }
+
+        .notice-overlay.active .notice-modal {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            margin: 0;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .close-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background-color: #f9fafb;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 18px;
+            color: #6b7280;
+            transition: background-color 0.2s ease;
+            margin-left: auto;
+        }
+
+        .close-btn:hover {
+            background-color: #f3f4f6;
+        }
+        .modal-body {
+            padding: 20px;
+            color: #4b5563;
+            line-height: 1.6;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .modal-footer {
+            padding: 16px 20px;
+            border-top: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+
+        .cancel-btn {
+            padding: 8px 16px;
+            background-color: #f9fafb;
+            color: #4b5563;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s ease;
+        }
+
+        .cancel-btn:hover {
+            background-color: #f3f4f6;
+        }
+
+        .confirm-btn {
+            padding: 8px 16px;
+            background-color: #4096ff;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.2s ease;
+        }
+
+        .confirm-btn:hover {
+            background-color: #3088ff;
+        }
+    </style>
+
+    <div class="notice-overlay" id="noticeOverlay">
+        <div class="notice-modal">
+
+            <div class="modal-header">
+                <h3 class="modal-title">关于 “虚拟投资”</h3>
+                <button class="close-btn" id="closeBtn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>有了“虚拟公司”就有了“虚拟市值”，虚拟投资就这么来的</p>
+                <p>拿你的 Orgent币去购买指定虚拟公司虚拟股票，虚拟公司市值每5秒更新一次，点击卖出会按照 金额*现价/旧价，保留两位小数</p>
+            </div>
+            <div class="modal-footer">
+                <button class="cancel-btn" id="cancelBtn">取消</button>
+                <button class="confirm-btn" id="confirmBtn">我知道了</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="hero">
+        <h1>虚拟投资</h1>
+        <p>有了“虚拟公司”就有了“虚拟市值”，虚拟投资就这么来的</p>
+        <p>剩余 <strong style="color: gold; font-size: 18px;">{{ coins.value }}</strong> Orgent币</p>
+        <button class="btn btn-outline show-notice-btn">了解</button>
+    </div>
+
+    <script>
+        const showNoticeBtn = document.querySelector('.show-notice-btn');
+        const noticeOverlay = document.getElementById('noticeOverlay');
+        const closeBtn = document.getElementById('closeBtn');
+        const cancelBtn = document.getElementById('cancelBtn');
+        const confirmBtn = document.getElementById('confirmBtn');
+        function showNoticeModal() {
+            noticeOverlay.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+        function hideNoticeModal() {
+            noticeOverlay.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+        showNoticeBtn.addEventListener('click', showNoticeModal);
+        closeBtn.addEventListener('click', hideNoticeModal);
+        cancelBtn.addEventListener('click', hideNoticeModal);
+        confirmBtn.addEventListener('click', hideNoticeModal);
+        noticeOverlay.addEventListener('click', function(e) {
+            if (e.target === noticeOverlay) {
+                hideNoticeModal();
+            }
+        });
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && noticeOverlay.classList.contains('active')) {
+                hideNoticeModal();
+            }
+        });
+        if(localStorage.check3!='0')
+        {
+            showNoticeModal();
+            localStorage.check3='0';
+        }
+    </script>
+{% endblock header %}
+
+{% block content %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/4.3.0/echarts.min.js"></script>
+<div class="cards">
+    <div class="card">
+        <div id="chart1" style="width: 100%; height: 500px;"></div>
+    </div>
+</div>
+<script type="text/javascript">
+    var chartDom = document.getElementById('chart1');
+    var myChart = echarts.init(chartDom);
+    var option = {
+        title: {
+            text: '当前所有虚拟公司市值'
+        },
+        tooltip: {
+            trigger: 'axis',
+            axisPointer: {
+                type: 'shadow'
+            }
+        },
+        grid: {
+            left: '3%',
+            right: '4%',
+            bottom: '3%',
+            containLabel: true
+        },
+        xAxis: {
+            type: 'category',
+            data: [],
+            axisLabel: {
+                interval: 0,
+                rotate: 0,
+                margin: 20,
+                fontSize: 10,
+                formatter: function(value) {
+                    if (value && value.length > 15) {
+                        return value.substring(0, 15) + '...';
+                    }
+                    return value || '';
+                }
+            }
+        },
+        yAxis: {
+            type: 'value'
+        },
+        series: [
+            {
+                name: '市值',
+                data: [],
+                type: 'bar',
+                showBackground: true,
+                label: {
+                    show: true,
+                    position: 'top',
+                    distance: 15,
+                    verticalAlign: 'middle',
+                    textStyle: {
+                        color: '#424656',
+                        fontSize: 10
+                    },
+                    formatter: function(params) {
+                        return params.value ? params.value.toLocaleString() : '';
+                    }
+                },
+                itemStyle: {
+                    color: '#3398DB'
+                }
+            }
+        ]
+    };
+    myChart.setOption(option, true);
+    function UpdateChart() {
+        var xhr = new XMLHttpRequest();
+        xhr.open('GET', '/api/GpValues/', true);
+        xhr.timeout = 5000;
+        xhr.onreadystatechange = function() {
+            if (xhr.readyState === 4) {
+                if (xhr.status === 200) {
+                    try {
+                        var res = JSON.parse(xhr.responseText);
+                        if (res.code === 200) {
+                            var names = Array.isArray(res.names) ? res.names : [];
+                            var values = Array.isArray(res.values) ? res.values.map(Number) : [];
+                            myChart.setOption({
+                                xAxis: {
+                                    data: names
+                                },
+                                series: [{
+                                    data: values
+                                }]
+                            });
+
+                            console.log('已成功接收数据，内容：',res.names,res.values);
+                        } else {
+                            console.error('数据接收失败，原因是', res.msg);
+                        }
+                    } catch (e) {
+                        console.error('数据解析失败，原因是', e);
+                    }
+                } else {
+                    console.error('不能请求数据，原因是', xhr.status);
+                    setTimeout(UpdateChart, 3000);
+                }
+            }
+        };
+
+        xhr.onerror = function() {
+            myChart.hideLoading();
+            console.warn('网络连接失败');
+            setTimeout(UpdateChart, 3000);
+        };
+
+        xhr.ontimeout = function() {
+            myChart.hideLoading();
+            console.warn('请求超时');
+            setTimeout(UpdateChart, 3000);
+        };
+
+        xhr.send();
+    }
+    setTimeout(UpdateChart, 100);
+    setInterval(UpdateChart, 5000);
+    window.addEventListener('resize', function() {
+        myChart.resize();
+    });
+</script>
+    {% if messages %}
+        {% for msg in messages %}
+            <div class="panel panel-default">
+                <div class="panel-heading">
+                    <h3>
+                        {% if 'error' in msg.tags %}
+                            错误
+                        {% else %}
+                            成功
+                        {% endif %}
+                    </h3>
+                </div>
+                <div class="panel-body">
+                    {{ msg }}
+                </div>
+            </div>
+        {% endfor %}
+    {% endif %}
+<div class="cards">
+    <div class="card">
+        <h3>购买虚拟股票 <small>手续费 10%</small></h3>
+
+<form action="{% url 'main:stocks' %}" method="post">
+    {% csrf_token %}
+    {% bootstrap_form form %}
+
+    {% buttons %}
+    <button name="submit" class="btn btn-primary">购买</button>
+    {% endbuttons %}
+</form>
+    </div>
+</div>
+
+
+<div class="cards">
+    <div class="card">
+        <h3>我的虚拟股票</h3>
+        {% for mygp in mygps %}
+            <div class="panel panel-default">
+                <div class="panel panel-heading">
+                    <h3>{{ mygp.company }} <small>{{ mygp.date_added|date:'M d, Y H:i' }}</small></h3>
+                </div>
+                <div class="panel panel-body">
+                    共 {{ mygp.value }} Orgent币，当时{{ mygp.company }}的市值为{{ mygp.gpvalue }}。 现在的市值为{{ mygp.company.value }}。
+                    <p></p>
+                    <form action="{% url 'main:soldgp' mygp.id %}" method="get">
+                        {% buttons %}
+                            <button name="submit" class="btn btn-primary">卖出</button> &nbsp; <small>手续费现价的 7%</small>
+                        {% endbuttons %}
+                    </form>
+                </div>
+            </div>
+        {% empty %}
+            <p>没有虚拟股票。</p>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="cards">
+    <div class="card">
+        <h3>我的虚拟公司</h3>
+        {% for i in mycpy %}
+            <h4>{{ i.name }}</h4>
+            <p>创建时间：{{ i.date_added |date:'M d, Y H:i' }}</p>
+            <p>当前市值：{{ i.value }}</p>
+
+            <p>支持情况：</p>
+            {% for j in cpysp %}
+            <p>{{ j.owner.username }} 于 {{ j.date_added |date:'M d, Y H:i' }} 开始支持你的虚拟公司，当市值低于 {{ j.less_value }} 时，自动充值 {{ j.value }} Orgent币。</p>
+            {% empty %}
+            <p>没有任何人支持你的虚拟公司。</p>
+            {% endfor %}
+
+            <form action="{% url 'main:delcpy' i.id %}" method="get">
+                <button name="submit" class="btn">破产</button>
+            </form>
+        {% empty %}
+            <p>你还未经虚拟公司认证</p>
+            <form action="{% url 'main:newcpy' %}" method="get">
+                <button name="submit" class="btn">创建虚拟公司</button>
+            </form>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="cards">
+    <div class="card">
+        <h3>我的“支持虚拟公司”</h3>
+        {% for sp in support %}
+            <div class="panel panel-default">
+                <div class="panel-heading">
+                    <h3>{{ sp.company }} <small>{{ sp.date_added|date:'M d, Y H:i' }}</small>
+                </div>
+                <div class="panel-body">
+                    你支持了 {{ sp.company.name }} ，当 {{ sp.company.name }} 的市值低于 {{ sp.less_value }} 时，自动充值 {{ sp.value }} Orgent币。
+                    <p></p>
+                    <form action="{% url 'main:deletesp' sp.id %}" method="get">
+                        <button name="submit" class="btn">取消</button>
+                    </form>
+                </div>
+            </div>
+        {% empty %}
+            <p>当前没有支持任何虚拟公司。</p>
+        {% endfor %}
+        <p>&nbsp;</p>
+        <form action="{% url 'main:supportgp' %}" method="get">
+            <button name="submit" class="btn">去支持</button>
+        </form>
+    </div>
+</div>
+{% endblock content %}

@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block header %}
+	<div class="hero">
+    	<h1>{{ content }}</h1>
+    	<p>{{ content.text }}</p>
+    </div>
+{% endblock header %}
+
+{% block content %}
+	<div class="panel panel-default">
+		<div class="panel-heading">
+			<h3>{{ content }}  <small>{{ content.date_added|date:'M d, Y H:i' }}</small></h3>
+		</div>
+		<div class="panel-body">
+			<p>描述：{{ content.text }}</p>
+			<p>价格：<strong style="color: gold; font-size: 18px;">{{ content.price }}</strong> Orgent币</p>
+		</div>
+	</div>
+	<form method="post" action="{% url 'main:buy_content' content.id %}">
+        {% csrf_token %}
+        {% if content.price > coin.value %}
+        <p>Orgent币不足</p>
+        {% else %}
+        		<button type="submit" class="btn btn-primary">购买</button>
+        {% endif %}
+    </form>
+{% endblock content %}

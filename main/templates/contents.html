@@ -1,0 +1,199 @@
+{% extends 'base.html' %}
+{% load bootstrap3 %}
+
+{% block header %}
+	<style type="text/css">
+		.notice-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        .notice-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        .notice-modal {
+            width: 500px;
+            max-width: 90%;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            transform: translateY(-20px);
+            transition: transform 0.3s ease;
+        }
+
+        .notice-overlay.active .notice-modal {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            margin: 0;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .close-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background-color: #f9fafb;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 18px;
+            color: #6b7280;
+            transition: background-color 0.2s ease;
+            margin-left: auto;
+        }
+
+        .close-btn:hover {
+            background-color: #f3f4f6;
+        }
+        .modal-body {
+            padding: 20px;
+            color: #4b5563;
+            line-height: 1.6;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .modal-footer {
+            padding: 16px 20px;
+            border-top: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+
+        .cancel-btn {
+            padding: 8px 16px;
+            background-color: #f9fafb;
+            color: #4b5563;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s ease;
+        }
+
+        .cancel-btn:hover {
+            background-color: #f3f4f6;
+        }
+
+        .confirm-btn {
+            padding: 8px 16px;
+            background-color: #4096ff;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.2s ease;
+        }
+
+        .confirm-btn:hover {
+            background-color: #3088ff;
+        }
+	</style>
+
+	<div class="notice-overlay" id="noticeOverlay">
+        <div class="notice-modal">
+          
+            <div class="modal-header">
+                <h3 class="modal-title">关于 “作品”</h3>
+                <button class="close-btn" id="closeBtn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>没有 Orgent币了？你可以上传作品</p>
+                <p>别人下载要付币给你</p>
+                <p>直接将作品文件上传至本网站，最好打包成压缩包</p>
+            </div>
+            <div class="modal-footer">
+                <button class="cancel-btn" id="cancelBtn">取消</button>
+                <button class="confirm-btn" id="confirmBtn">我知道了</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="hero">
+    	<h1>作品</h1>
+    	<p>没有 Orgent币了？你可以上传作品</p>
+    	<button class="btn btn-outline show-notice-btn">方法</button>
+        &nbsp;
+        <button class="btn" onclick="javascript:openl();">上传我的作品</button>
+    </div>
+
+    <script>
+        const showNoticeBtn = document.querySelector('.show-notice-btn');
+        const noticeOverlay = document.getElementById('noticeOverlay');
+        const closeBtn = document.getElementById('closeBtn');
+        const cancelBtn = document.getElementById('cancelBtn');
+        const confirmBtn = document.getElementById('confirmBtn');
+        function showNoticeModal() {
+            noticeOverlay.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+        function hideNoticeModal() {
+            noticeOverlay.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+        showNoticeBtn.addEventListener('click', showNoticeModal);
+        closeBtn.addEventListener('click', hideNoticeModal);
+        cancelBtn.addEventListener('click', hideNoticeModal);
+        confirmBtn.addEventListener('click', hideNoticeModal);
+        noticeOverlay.addEventListener('click', function(e) {
+            if (e.target === noticeOverlay) {
+                hideNoticeModal();
+            }
+        });
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && noticeOverlay.classList.contains('active')) {
+                hideNoticeModal();
+            }
+        });
+        if(localStorage.check1!='0')
+        {
+        	showNoticeModal();
+        	localStorage.check1='0';
+        }
+        function openl()
+        {
+            window.location.href="{% url 'main:newcnt' %}";
+        }
+    </script>
+{% endblock header %}
+
+{% block content %}
+	<div class="cards">
+		{% for content in contents %}
+			<div class="card">
+				<h3>{{ content.name }}  <small>来自 {{ content.owner.username }} {{ content.date_added|date:'M d, Y H:i' }}</small></h3>
+				<button onclick="javascript:window.location.href='{% url 'main:content' content.id %}'" class="btn btn-primary">查看</button>
+			</div>
+		{% empty %}
+			<p>当前没有任何内容。</p>
+		{% endfor %}
+	</div>
+{% endblock content %}
